@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pokémon Report</title>
+</head>
+<body>
+    <h1>Pokémon Report</h1>
+
+    <form method="get" action="{{ url_for('report') }}">
+        <label>Primary Type:
+            <select name="primary_type">
+                <option value="">(any)</option>
+                {% for t in types %}
+                    <option value="{{ t.primary_type }}"
+                        {% if selected_type == t.primary_type %}selected{% endif %}>
+                        {{ t.primary_type }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Min Level:
+            <input type="number" name="min_level" min="1" max="100"
+                   value="{{ min_level or '' }}">
+        </label>
+
+        <label>Max Level:
+            <input type="number" name="max_level" min="1" max="100"
+                   value="{{ max_level or '' }}">
+        </label>
+
+        <label>Location:
+            <select name="location_id">
+                <option value="">(any)</option>
+                {% for loc in locations %}
+                    <option value="{{ loc.location_id }}"
+                        {% if location_id and location_id|int == loc.location_id %}selected{% endif %}>
+                        {{ loc.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Start Date:
+            <input type="date" name="start_date"
+                   value="{{ start_date or '' }}">
+        </label>
+
+        <label>End Date:
+            <input type="date" name="end_date"
+                   value="{{ end_date or '' }}">
+        </label>
+
+        <button type="submit">Run Report</button>
+        <a href="{{ url_for('list_captures') }}">Back to Captures</a>
+    </form>
+
+    <h2>Summary</h2>
+    <ul>
+        <li>Total Pokémon matched: {{ total_count }}</li>
+        <li>Average Level: {{ avg_level }}</li>
+        <li>Unique Species in results: {{ unique_species }}</li>
+    </ul>
+
+    <h2>Details</h2>
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>ID</th>
+            <th>Nickname</th>
+            <th>Species</th>
+            <th>Type</th>
+            <th>Level</th>
+            <th>Location</th>
+            <th>Captured On</th>
+        </tr>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.capture_id }}</td>
+            <td>{{ r.nickname or "(no nickname)" }}</td>
+            <td>{{ r.species_name }}</td>
+            <td>{{ r.primary_type }}</td>
+            <td>{{ r.level }}</td>
+            <td>{{ r.location_name or "" }}</td>
+            <td>{{ r.capture_date }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

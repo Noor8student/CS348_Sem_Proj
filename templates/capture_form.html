@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>
+        {% if mode == "new" %}Add Captured Pokémon{% else %}Edit Captured Pokémon{% endif %}
+    </title>
+</head>
+<body>
+    <h1>
+        {% if mode == "new" %}Add Captured Pokémon{% else %}Edit Captured Pokémon{% endif %}
+    </h1>
+
+    <form method="post">
+        <label>Nickname:
+            <input type="text" name="nickname"
+                   value="{{ capture.nickname if capture else '' }}">
+        </label>
+        <br>
+
+        <label>Species:
+            <select name="species_id" required>
+                {% for s in species %}
+                    <option value="{{ s.species_id }}"
+                        {% if capture and capture.species_id == s.species_id %}selected{% endif %}>
+                        #{{ "%03d"|format(s.pokedex_number) }} {{ s.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <br>
+
+        <label>Level:
+            <input type="number" name="level" min="1" max="100" required
+                   value="{{ capture.level if capture else '5' }}">
+        </label>
+        <br>
+
+        <label>Nature:
+            <select name="nature">
+                    <option value="">(none)</option>
+                    {% for n in natures %}
+                        <option value="{{ n.name }}"
+                            {% if capture and capture.nature == n.name %}selected{% endif %}>
+                            {{ n.name }}
+                        </option>
+                    {% endfor %}
+            </select>
+        </label>
+        <br>
+
+        <label>Capture Date:
+            <input type="date" name="capture_date"
+                   value="{{ capture.capture_date if capture else '' }}" required>
+        </label>
+        <br>
+
+        <label>Trainer:
+            <select name="trainer_id" required>
+                {% for t in trainers %}
+                    <option value="{{ t.trainer_id }}"
+                        {% if capture and capture.trainer_id == t.trainer_id %}selected{% endif %}>
+                        {{ t.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <br>
+
+        <label>Location:
+            <select name="location_id">
+                <option value="">(none)</option>
+                {% for loc in locations %}
+                    <option value="{{ loc.location_id }}"
+                        {% if capture and capture.location_id == loc.location_id %}selected{% endif %}>
+                        {{ loc.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <br>
+
+        <label>Notes:
+            <textarea name="notes">{{ capture.notes if capture else '' }}</textarea>
+        </label>
+        <br>
+
+        <button type="submit">
+            {% if mode == "new" %}Add Pokémon{% else %}Save Changes{% endif %}
+        </button>
+        <a href="{{ url_for('list_captures') }}">Cancel</a>
+    </form>
+</body>
+</html>

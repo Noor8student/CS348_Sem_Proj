@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Captured Pokémon</title>
+</head>
+<body>
+    <h1>Your Captured Pokémon</h1>
+
+    <p><a href="{{ url_for('new_capture') }}">➕ Add New Capture</a></p>
+    <p><a href="{{ url_for('report') }}">📊 Go to Report</a></p>
+
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>ID</th>
+            <th>Dex #</th>
+            <th>Nickname</th>
+            <th>Species</th>
+            <th>Type(s)</th>
+            <th>Level</th>
+            <th>Nature</th>
+            <th>Location</th>
+            <th>Captured On</th>
+            <th>Trainer</th>
+            <th>Notes</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for row in captures %}
+        <tr>
+            <td>{{ row.capture_id }}</td>
+            <td>#{{ "%03d"|format(row.pokedex_number) }}</td>
+            <td>{{ row.nickname or "(no nickname)" }}</td>
+            <td>{{ row.species_name }}</td>
+            <td>
+                {{ row.primary_type }}
+                {% if row.secondary_type %}
+                    / {{ row.secondary_type }}
+                {% endif %}
+            </td>
+            <td>{{ row.level }}</td>
+            <td>{{ row.nature or "" }}</td>
+            <td>{{ row.location_name or "" }}</td>
+            <td>{{ row.capture_date }}</td>
+            <td>{{ row.trainer_name }}</td>
+            <td>{{ row.notes or "" }}</td>
+            <td>
+                <a href="{{ url_for('edit_capture', capture_id=row.capture_id) }}">Edit</a>
+                <form action="{{ url_for('delete_capture', capture_id=row.capture_id) }}"
+                      method="post" style="display:inline;">
+                    <button type="submit" onclick="return confirm('Release this Pokémon?')">
+                        Release
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
